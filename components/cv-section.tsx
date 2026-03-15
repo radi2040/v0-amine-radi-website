@@ -7,19 +7,19 @@ import { Download, Languages, GraduationCap, Briefcase, Heart, Monitor } from "l
 const cvData = {
   languages: [
     { name: "Arabisch", level: "Muttersprache" },
-    { name: "Deutsch", level: "Verhandlungssicher (C1)" },
-    { name: "Französisch", level: "Fließend (B2)" },
-    { name: "Englisch", level: "Gute Kenntnisse (B1)" },
+    { name: "Englisch", level: "Fortgeschritten (B1/B2)" },
+    { name: "Deutsch", level: "Selbstständig (A2/B1)" },
+    { name: "Französisch", level: "Grundkenntnisse (A2)" },
   ],
   skills: [
-    "Zuverlässigkeit",
-    "Verantwortungsbewusstsein",
-    "Organisationsfähigkeit",
+    "Organisationstalent",
     "Strukturierte Arbeitsweise",
-    "Kommunikationsstärke",
+    "Zuverlässigkeit & Loyalität",
+    "Hohes Verantwortungsbewusstsein",
     "Teamfähigkeit",
+    "Kommunikationsfähigkeit",
+    "Analytisches Denken",
     "Sorgfalt & Genauigkeit",
-    "Eigeninitiative",
   ],
   digitalSkills: [
     "Microsoft Office (Word, Excel, PowerPoint)",
@@ -31,9 +31,19 @@ const cvData = {
   ],
   education: [
     {
-      degree: "Mittlerer Schulabschluss",
-      institution: "Angestrebter Abschluss in Deutschland",
-      year: "Voraussichtlich 2025",
+      degree: "Diplom: Kochkunst",
+      institution: "Spezialisiertes Institut für Hotel- und Tourismus Technologie",
+      year: "2022 – 2023",
+    },
+    {
+      degree: "Abitur: Wirtschaftswissenschaften",
+      institution: "El Mansour-Dhabi Städtisches-Gymnasium",
+      year: "2017 – 2018",
+    },
+    {
+      degree: "Weiterbildung",
+      institution: "Louise-Schroeder-Schule, Wiesbaden",
+      year: "seit 10/2025",
     },
   ],
   interests: [
@@ -70,7 +80,8 @@ export function CVSection() {
             Ein Überblick über meine Sprachkenntnisse, Stärken und Interessen.
           </p>
           <motion.a
-            href="#"
+            href="/documents/lebenslauf-amine-radi.pdf"
+            download="Lebenslauf-Amine-Radi.pdf"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             className="inline-flex items-center gap-2 px-8 py-4 bg-foreground text-background rounded-full font-medium transition-all hover:bg-foreground/90"

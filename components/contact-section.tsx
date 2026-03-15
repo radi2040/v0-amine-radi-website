@@ -2,7 +2,7 @@
 
 import { motion, useInView } from "framer-motion"
 import { useRef } from "react"
-import { Mail, ArrowUpRight, Linkedin, Twitter } from "lucide-react"
+import { Mail, ArrowUpRight, Linkedin, Twitter, Phone, MapPin } from "lucide-react"
 
 export function ContactSection() {
   const ref = useRef<HTMLDivElement>(null)
@@ -30,24 +30,60 @@ export function ContactSection() {
             stehe ich gerne zur Verfügung.
           </p>
 
-          {/* Email CTA */}
-          <motion.a
-            href="mailto:amine@radi.de"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="group inline-flex items-center gap-4 px-8 py-6 bg-card border border-border rounded-2xl hover:border-accent/50 transition-all duration-300"
-          >
-            <div className="w-14 h-14 rounded-xl bg-accent/10 flex items-center justify-center group-hover:bg-accent/20 transition-colors">
-              <Mail className="w-7 h-7 text-accent" />
-            </div>
-            <div className="text-left">
-              <p className="text-sm text-muted-foreground mb-1">Email</p>
-              <p className="text-xl font-medium text-foreground group-hover:text-accent transition-colors">
-                amine@radi.de
-              </p>
-            </div>
-            <ArrowUpRight className="w-6 h-6 text-muted-foreground group-hover:text-accent transition-colors ml-4" />
-          </motion.a>
+          {/* Contact Cards */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
+            {/* Email */}
+            <motion.a
+              href="mailto:radip2027@gmail.com"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="group flex items-center gap-4 px-6 py-5 bg-card border border-border rounded-2xl hover:border-accent/50 transition-all duration-300"
+            >
+              <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center group-hover:bg-accent/20 transition-colors">
+                <Mail className="w-6 h-6 text-accent" />
+              </div>
+              <div className="text-left">
+                <p className="text-xs text-muted-foreground mb-0.5">Email</p>
+                <p className="text-sm font-medium text-foreground group-hover:text-accent transition-colors">
+                  radip2027@gmail.com
+                </p>
+              </div>
+            </motion.a>
+
+            {/* Phone */}
+            <motion.a
+              href="tel:+4915775648435"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="group flex items-center gap-4 px-6 py-5 bg-card border border-border rounded-2xl hover:border-accent/50 transition-all duration-300"
+            >
+              <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center group-hover:bg-accent/20 transition-colors">
+                <Phone className="w-6 h-6 text-accent" />
+              </div>
+              <div className="text-left">
+                <p className="text-xs text-muted-foreground mb-0.5">Telefon</p>
+                <p className="text-sm font-medium text-foreground group-hover:text-accent transition-colors">
+                  +49 157 75648435
+                </p>
+              </div>
+            </motion.a>
+
+            {/* Location */}
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              className="group flex items-center gap-4 px-6 py-5 bg-card border border-border rounded-2xl sm:col-span-2 lg:col-span-1"
+            >
+              <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center">
+                <MapPin className="w-6 h-6 text-accent" />
+              </div>
+              <div className="text-left">
+                <p className="text-xs text-muted-foreground mb-0.5">Standort</p>
+                <p className="text-sm font-medium text-foreground">
+                  Wiesbaden, Deutschland
+                </p>
+              </div>
+            </motion.div>
+          </div>
 
           {/* Social Links */}
           <motion.div

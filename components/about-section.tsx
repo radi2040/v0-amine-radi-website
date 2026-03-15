@@ -84,7 +84,7 @@ export function AboutSection() {
               transition={{ duration: 0.6, delay: 0.4 }}
               className="absolute -bottom-6 -right-6 bg-card border border-border rounded-2xl p-6 shadow-2xl"
             >
-              <p className="text-4xl font-serif font-bold text-foreground">3</p>
+              <p className="text-4xl font-serif font-bold text-foreground">4</p>
               <p className="text-sm text-muted-foreground">Sprachen</p>
             </motion.div>
           </motion.div>
