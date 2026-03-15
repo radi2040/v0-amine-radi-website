@@ -34,7 +34,7 @@ export function ContactSection() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
             {/* Email */}
             <motion.a
-              href="mailto:radip2027@gmail.com"
+              href="mailto:amine@radi.de"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               className="group flex items-center gap-4 px-6 py-5 bg-card border border-border rounded-2xl hover:border-accent/50 transition-all duration-300"
@@ -45,7 +45,7 @@ export function ContactSection() {
               <div className="text-left">
                 <p className="text-xs text-muted-foreground mb-0.5">Email</p>
                 <p className="text-sm font-medium text-foreground group-hover:text-accent transition-colors">
-                  radip2027@gmail.com
+                  amine@radi.de
                 </p>
               </div>
             </motion.a>

@@ -8,7 +8,7 @@ const cvData = {
   languages: [
     { name: "Arabisch", level: "Muttersprache" },
     { name: "Englisch", level: "Fortgeschritten (B1/B2)" },
-    { name: "Deutsch", level: "Selbstständig (A2/B1)" },
+    { name: "Deutsch", level: "Selbstständig (B1)" },
     { name: "Französisch", level: "Grundkenntnisse (A2)" },
   ],
   skills: [
