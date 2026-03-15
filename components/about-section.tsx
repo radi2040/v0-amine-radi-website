@@ -47,32 +47,35 @@ export function AboutSection() {
             transition={{ duration: 0.8 }}
             className="relative"
           >
-            <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-secondary">
-              {/* Abstract Visual */}
-              <div className="absolute inset-0 bg-gradient-to-br from-accent/20 to-transparent" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="text-center p-8">
-                  <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
-                    className="w-48 h-48 mx-auto mb-8 border border-border/50 rounded-full flex items-center justify-center"
-                  >
-                    <div className="w-32 h-32 border border-accent/50 rounded-full flex items-center justify-center">
-                      <div className="w-16 h-16 bg-accent/20 rounded-full" />
-                    </div>
-                  </motion.div>
-                  <p className="text-muted-foreground text-sm uppercase tracking-widest">
-                    Bereit für Neues
-                  </p>
-                </div>
+            <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-secondary group">
+              {/* Photo */}
+              <img
+                src="/images/amine-radi.jpeg"
+                alt="Amine Radi"
+                className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+              />
+              {/* Overlay gradient */}
+              <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-background/20 to-transparent" />
+              {/* Accent overlay on hover */}
+              <div className="absolute inset-0 bg-accent/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              {/* Decorative frame */}
+              <div className="absolute inset-4 border border-foreground/10 rounded-xl pointer-events-none" />
+              {/* Bottom text */}
+              <div className="absolute bottom-0 left-0 right-0 p-6">
+                <motion.p 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={isInView ? { opacity: 1, y: 0 } : {}}
+                  transition={{ duration: 0.6, delay: 0.5 }}
+                  className="text-foreground/90 text-sm uppercase tracking-widest font-medium"
+                >
+                  Bereit für Neues
+                </motion.p>
               </div>
-              {/* Decorative Lines */}
-              <svg className="absolute inset-0 w-full h-full opacity-10" viewBox="0 0 400 500">
-                <line x1="0" y1="100" x2="400" y2="100" stroke="currentColor" strokeWidth="1" />
-                <line x1="0" y1="200" x2="400" y2="200" stroke="currentColor" strokeWidth="1" />
-                <line x1="0" y1="300" x2="400" y2="300" stroke="currentColor" strokeWidth="1" />
-                <line x1="0" y1="400" x2="400" y2="400" stroke="currentColor" strokeWidth="1" />
-              </svg>
+              {/* Decorative corner accents */}
+              <div className="absolute top-4 left-4 w-8 h-8 border-l-2 border-t-2 border-accent/50 rounded-tl-lg" />
+              <div className="absolute top-4 right-4 w-8 h-8 border-r-2 border-t-2 border-accent/50 rounded-tr-lg" />
+              <div className="absolute bottom-4 left-4 w-8 h-8 border-l-2 border-b-2 border-accent/50 rounded-bl-lg" />
+              <div className="absolute bottom-4 right-4 w-8 h-8 border-r-2 border-b-2 border-accent/50 rounded-br-lg" />
             </div>
             {/* Floating Badge */}
             <motion.div
@@ -81,7 +84,7 @@ export function AboutSection() {
               transition={{ duration: 0.6, delay: 0.4 }}
               className="absolute -bottom-6 -right-6 bg-card border border-border rounded-2xl p-6 shadow-2xl"
             >
-              <p className="text-4xl font-serif font-bold text-foreground">3</p>
+              <p className="text-4xl font-serif font-bold text-foreground">4</p>
               <p className="text-sm text-muted-foreground">Sprachen</p>
             </motion.div>
           </motion.div>
