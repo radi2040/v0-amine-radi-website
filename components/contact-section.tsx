@@ -23,9 +23,9 @@ const contactInfo = [
   {
     icon: MapPin,
     label: "Standort",
-    value: "65201 Wiesbaden, Deutschland",
+    value: "Sonnenblumenweg 15d, 65201 Wiesbaden",
     href: null,
-    copyable: false,
+    copyable: true,
   },
   {
     icon: Globe,
