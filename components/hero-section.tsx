@@ -1,7 +1,7 @@
 "use client"
 
 import { motion, useScroll, useTransform } from "framer-motion"
-import { ArrowDown, Code2, Terminal, Cpu, Github, Mail, Twitter } from "lucide-react"
+import { ArrowDown, Code2, Terminal, Cpu, Github, Mail, Twitter, Download } from "lucide-react"
 import { useRef } from "react"
 
 export function HeroSection() {
@@ -132,6 +132,16 @@ export function HeroSection() {
               >
                 <Mail size={18} />
                 Kontakt
+              </motion.a>
+              <motion.a
+                href="/cv-amine-radi.pdf"
+                download="Lebenslauf-Amine-Radi.pdf"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="inline-flex items-center gap-2 px-8 py-4 border border-accent/50 rounded-lg font-medium text-accent transition-all hover:bg-accent/10 hover:border-accent"
+              >
+                <Download size={18} />
+                Lebenslauf
               </motion.a>
             </motion.div>
 
