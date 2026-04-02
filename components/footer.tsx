@@ -1,7 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Code2, Github, Linkedin, Mail, ArrowUp } from "lucide-react"
+import { Code2, Github, Twitter, Mail, ArrowUp } from "lucide-react"
 
 const footerLinks = [
   { name: "Über mich", href: "#about" },
@@ -11,8 +11,8 @@ const footerLinks = [
 ]
 
 const socialLinks = [
-  { icon: Github, href: "https://github.com", label: "GitHub" },
-  { icon: Linkedin, href: "https://linkedin.com", label: "LinkedIn" },
+  { icon: Github, href: "https://github.com/radi2040", label: "GitHub" },
+  { icon: Twitter, href: "https://x.com/amineradi0", label: "X (Twitter)" },
   { icon: Mail, href: "mailto:ausbildung@amineradi.de", label: "Email" },
 ]
 

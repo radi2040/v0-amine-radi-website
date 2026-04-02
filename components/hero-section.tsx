@@ -1,7 +1,7 @@
 "use client"
 
 import { motion, useScroll, useTransform } from "framer-motion"
-import { ArrowDown, Code2, Terminal, Cpu, Github, Linkedin, Mail } from "lucide-react"
+import { ArrowDown, Code2, Terminal, Cpu, Github, Linkedin, Mail, Twitter } from "lucide-react"
 import { useRef } from "react"
 
 export function HeroSection() {
@@ -143,7 +143,7 @@ export function HeroSection() {
               className="flex items-center gap-4 pt-8"
             >
               <motion.a
-                href="https://github.com"
+                href="https://github.com/radi2040"
                 target="_blank"
                 rel="noopener noreferrer"
                 whileHover={{ scale: 1.1, y: -2 }}
@@ -154,15 +154,15 @@ export function HeroSection() {
                 <Github className="w-5 h-5 text-muted-foreground hover:text-accent" />
               </motion.a>
               <motion.a
-                href="https://linkedin.com"
+                href="https://x.com/amineradi0"
                 target="_blank"
                 rel="noopener noreferrer"
                 whileHover={{ scale: 1.1, y: -2 }}
                 whileTap={{ scale: 0.95 }}
                 className="w-10 h-10 rounded-lg border border-border flex items-center justify-center hover:border-accent hover:bg-accent/10 transition-all"
-                aria-label="LinkedIn"
+                aria-label="X (Twitter)"
               >
-                <Linkedin className="w-5 h-5 text-muted-foreground hover:text-accent" />
+                <Twitter className="w-5 h-5 text-muted-foreground hover:text-accent" />
               </motion.a>
               <motion.a
                 href="mailto:ausbildung@amineradi.de"
