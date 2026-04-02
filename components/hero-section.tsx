@@ -1,7 +1,7 @@
 "use client"
 
 import { motion, useScroll, useTransform } from "framer-motion"
-import { ArrowDown, Code2, Terminal, Cpu, Github, Linkedin, Mail, Twitter } from "lucide-react"
+import { ArrowDown, Code2, Terminal, Cpu, Github, Mail, Twitter } from "lucide-react"
 import { useRef } from "react"
 
 export function HeroSection() {
