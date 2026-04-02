@@ -8,8 +8,8 @@ const cvData = {
   languages: [
     { name: "Arabisch", level: "Muttersprache", percent: 100 },
     { name: "Deutsch", level: "Selbstständig (B1)", percent: 70 },
-    { name: "Englisch", level: "Fortgeschritten (A2)", percent: 50 },
     { name: "Französisch", level: "Grundkenntnisse (B1)", percent: 70 },
+    { name: "Englisch", level: "Grundkenntnisse (A2)", percent: 40 },
   ],
   itSkills: [
     "Grundkenntnisse IT & Computertechnik",
