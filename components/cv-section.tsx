@@ -7,9 +7,9 @@ import { Download, Languages, GraduationCap, Briefcase, Code2, Monitor, ChefHat,
 const cvData = {
   languages: [
     { name: "Arabisch", level: "Muttersprache", percent: 100 },
-    { name: "Englisch", level: "Fortgeschritten (B1)", percent: 70 },
     { name: "Deutsch", level: "Selbstständig (B1)", percent: 70 },
-    { name: "Französisch", level: "Grundkenntnisse (A2)", percent: 40 },
+    { name: "Englisch", level: "Fortgeschritten (A2)", percent: 50 },
+    { name: "Französisch", level: "Grundkenntnisse (B1)", percent: 70 },
   ],
   itSkills: [
     "Grundkenntnisse IT & Computertechnik",
@@ -62,6 +62,15 @@ const cvData = {
       duration: "1 Jahr",
       tags: ["Ausbildung"],
       description: "Ausbildung als Techniker, Fachrichtung Kochkunst.",
+    },
+    {
+      title: "Praktikant als Koch",
+      company: "Hotel Dalia",
+      location: "Marokko",
+      period: "07/2023",
+      duration: "1 Monat",
+      tags: ["Praktikum"],
+      description: "Praktikum in der Hotelküche mit Fokus auf Kochkunst und Gastronomie.",
     },
     {
       title: "Praktikant Hotelküche",
