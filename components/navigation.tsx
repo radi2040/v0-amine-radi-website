@@ -6,9 +6,8 @@ import { Menu, X, Code2 } from "lucide-react"
 
 const navItems = [
   { name: "Über mich", href: "#about" },
-  { name: "Ziele", href: "#vision" },
+  { name: "Projekte", href: "#projects" },
   { name: "Profil", href: "#cv" },
-  { name: "Motivation", href: "#motivation" },
   { name: "Kontakt", href: "#contact" },
 ]
 

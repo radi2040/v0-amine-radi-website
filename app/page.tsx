@@ -1,7 +1,7 @@
 import { Navigation } from "@/components/navigation"
 import { HeroSection } from "@/components/hero-section"
 import { AboutSection } from "@/components/about-section"
-import { VisionSection } from "@/components/vision-section"
+import { ProjectsSection } from "@/components/projects-section"
 import { CVSection } from "@/components/cv-section"
 import { MotivationSection } from "@/components/motivation-section"
 import { ContactSection } from "@/components/contact-section"
@@ -13,7 +13,7 @@ export default function Home() {
       <Navigation />
       <HeroSection />
       <AboutSection />
-      <VisionSection />
+      <ProjectsSection />
       <CVSection />
       <MotivationSection />
       <ContactSection />
