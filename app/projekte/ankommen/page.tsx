@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion"
 import Link from "next/link"
-import { ArrowLeft, Code2, Database, Server, Layers, FileText, Cpu, Shield, Clock, ArrowUpRight } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 
 const techStack = [
   {
@@ -49,197 +49,303 @@ const techStack = [
 
 const architectureLayers = [
   {
-    name: "Präsentation",
-    desc: "React-Komponenten für Formulare, Listen, Status-Anzeigen",
-    tags: ["React", "Tailwind", "Zod Forms"],
+    name: "1. Input Layer",
+    desc: "Datei-Upload, MIME-Type-Prüfung, Größenkontrolle, Berechtigungsprüfung und Übergabe an den Storage-Service.",
+    tags: ["Validation", "Upload", "Auth Check"],
   },
   {
-    name: "API-Schicht",
-    desc: "Fastify-Routen mit JSON-Validierung, Auth-Middleware",
-    tags: ["Fastify", "JWT", "Validation"],
+    name: "2. OCR & Normalization",
+    desc: "Textextraktion aus Bild oder PDF, Bereinigung von OCR-Artefakten, Normalisierung von Datums- und Absatzstrukturen.",
+    tags: ["OCR", "Parsing", "Cleanup"],
   },
   {
-    name: "Service-Layer",
-    desc: "Business-Logik: Fallverwaltung, Verarbeitung, Klassifikation",
-    tags: ["TypeScript", "Services", "Workers"],
+    name: "3. Analysis Service",
+    desc: "Dokumenttyp, Institution, Frist und Risikostufe werden erkannt. Relevante Entitäten werden strukturiert extrahiert.",
+    tags: ["Classification", "Entities", "Confidence"],
   },
   {
-    name: "Datenzugriff",
-    desc: "Prisma ORM für typsichere Queries und Migrationen",
-    tags: ["Prisma", "PostgreSQL", "Migrations"],
+    name: "4. Action Logic",
+    desc: "Aus Analyse und Nutzerkontext werden To-dos, Prioritäten, Erklärungen und Antwortvorschläge abgeleitet.",
+    tags: ["Business Logic", "Checklists", "Drafting"],
+  },
+  {
+    name: "5. Persistence Layer",
+    desc: "Fälle, Dokumente, Aktionen, Entitäten und Statuswechsel werden in strukturierter Form gespeichert.",
+    tags: ["PostgreSQL", "Versioning", "Audit"],
   },
 ]
 
 const dataModels = [
-  { name: "users", fields: ["id UUID PK", "email", "password_hash", "role", "created_at"] },
-  { name: "cases", fields: ["id UUID PK", "user_id FK", "title", "status", "created_at"] },
-  { name: "documents", fields: ["id UUID PK", "case_id FK", "file_url", "ocr_text", "doc_type"] },
-  { name: "actions", fields: ["id UUID PK", "case_id FK", "type", "deadline", "status"] },
-  { name: "extractions", fields: ["id UUID PK", "document_id FK", "field_name", "value", "confidence"] },
+  { name: "users", fields: [{ n: "id", t: "uuid" }, { n: "email", t: "text" }, { n: "password_hash", t: "text" }, { n: "preferred_language", t: "text" }, { n: "city", t: "text" }] },
+  { name: "cases", fields: [{ n: "id", t: "uuid" }, { n: "user_id", t: "fk" }, { n: "case_type", t: "text" }, { n: "status", t: "enum" }, { n: "deadline_at", t: "timestamp" }] },
+  { name: "documents", fields: [{ n: "id", t: "uuid" }, { n: "case_id", t: "fk" }, { n: "storage_key", t: "text" }, { n: "ocr_text", t: "text" }, { n: "source_type", t: "enum" }] },
+  { name: "entities", fields: [{ n: "id", t: "uuid" }, { n: "document_id", t: "fk" }, { n: "entity_type", t: "text" }, { n: "entity_value", t: "text" }, { n: "confidence", t: "numeric" }] },
+  { name: "actions", fields: [{ n: "id", t: "uuid" }, { n: "case_id", t: "fk" }, { n: "action_type", t: "text" }, { n: "priority", t: "int" }, { n: "completed_at", t: "timestamp" }] },
 ]
 
-const apiEndpoints = [
-  { method: "POST", path: "/api/cases", desc: "Neuen Fall anlegen" },
-  { method: "GET", path: "/api/cases/:id", desc: "Fall mit Dokumenten abrufen" },
-  { method: "POST", path: "/api/documents/upload", desc: "Dokument hochladen und OCR starten" },
-  { method: "GET", path: "/api/documents/:id/extractions", desc: "Extrahierte Felder abrufen" },
-  { method: "POST", path: "/api/actions", desc: "Aktion erstellen" },
-  { method: "PATCH", path: "/api/actions/:id/status", desc: "Aktionsstatus aktualisieren" },
+const apiEndpointsCore = [
+  { method: "POST", path: "/api/documents", desc: "Upload von PDF oder Bilddatei. Rückgabe einer document_id und eines initialen Status." },
+  { method: "POST", path: "/api/documents/{id}/analyze", desc: "Startet OCR, Parsing und Klassifikation für ein bestimmtes Dokument." },
+  { method: "POST", path: "/api/cases", desc: "Erzeugt einen neuen Fall aus Dokument und Nutzerkontext." },
+  { method: "GET", path: "/api/cases/{id}", desc: "Lädt Fall, Dokumente, erkannte Entitäten und offene Aktionen für die Detailseite." },
+]
+
+const apiEndpointsOutput = [
+  { method: "POST", path: "/api/cases/{id}/actions/generate", desc: "Erzeugt priorisierte To-dos auf Basis des Fallstatus und der Analyseergebnisse." },
+  { method: "POST", path: "/api/letters/draft", desc: "Erstellt einen Entwurf für ein formelles Antwortschreiben." },
+  { method: "POST", path: "/api/simulations", desc: "Erzeugt Gesprächsszenarien für Behörde, Krankenkasse oder Vermieter." },
+  { method: "PATCH", path: "/api/actions/{id}", desc: "Aktualisiert Status oder Priorität einer Aufgabe, zum Beispiel auf erledigt." },
+]
+
+const statusLogic = [
+  { status: "uploaded", meaning: "Dokument wurde hochgeladen, aber noch nicht vollständig verarbeitet.", benefit: "Die UI kann sofort Feedback geben, auch wenn die Analyse noch läuft." },
+  { status: "parsed", meaning: "OCR und Textnormalisierung wurden abgeschlossen.", benefit: "Das Dokument ist jetzt bereit für fachliche Analyse." },
+  { status: "classified", meaning: "Typ, Institution und Frist wurden erkannt.", benefit: "Weitere Services können auf strukturierten Daten aufbauen." },
+  { status: "needs_review", meaning: "Das System ist unsicher oder es fehlen Informationen.", benefit: "Die Anwendung bleibt ehrlich und fordert manuelle Prüfung an." },
+  { status: "actionable", meaning: "Konkrete Schritte wurden erfolgreich erzeugt.", benefit: "Der Nutzer kann sinnvoll weiterarbeiten, statt nur Text zu lesen." },
+  { status: "resolved", meaning: "Der Fall ist aus Sicht des Nutzers erledigt.", benefit: "Archivierung und spätere Nachvollziehbarkeit bleiben möglich." },
+]
+
+const aeReasons = [
+  {
+    title: "Frontend-Denken",
+    desc: "Die Anwendung muss Informationen so darstellen, dass Nutzer auch bei komplexen Fällen nicht den Überblick verlieren.",
+    points: ["Formulare und Upload-Komponenten", "Statusanzeigen und Feedback", "Lesbare Ergebnisdarstellung"],
+  },
+  {
+    title: "Backend-Denken",
+    desc: "Die Fachlogik darf nicht im Frontend verschwinden, sondern muss im Backend sauber gekapselt sein.",
+    points: ["Services für Analyse und Aktionslogik", "Rollen und Zuständigkeiten pro Modul", "Saubere Schnittstellen zwischen Layers"],
+  },
+  {
+    title: "Software-Qualität",
+    desc: "Gerade bei sensiblen Inhalten ist gute Software nicht nur funktional, sondern auch vorsichtig und nachvollziehbar.",
+    points: ["Tests für Statuslogik und Parser", "Validierte Eingaben", "Ehrlicher Umgang mit Unsicherheit"],
+  },
 ]
 
 const phases = [
-  { n: "01", title: "Projektsetup", time: "Woche 1-2", desc: "Repository, CI/CD, DB-Schema, Auth-Grundlage" },
-  { n: "02", title: "Kern-Features", time: "Woche 3-6", desc: "Upload, OCR-Anbindung, Extraktion, Fallverwaltung" },
-  { n: "03", title: "Verfeinerung", time: "Woche 7-9", desc: "UI-Polish, Fehlerbehandlung, Validierung, Tests" },
-  { n: "04", title: "Dokumentation", time: "Woche 10", desc: "API-Docs, Readme, Deployment-Guide, Präsentation" },
+  { n: "01", label: "Basis", title: "Projektgerüst", desc: "Frontend-Struktur, API-Grundlage, Authentifizierung und Basis-Datenmodell aufsetzen." },
+  { n: "02", label: "Dokumente", title: "Upload & OCR", desc: "Datei-Handling, Textgewinnung und Normalisierung als stabile Grundlage der Anwendung implementieren." },
+  { n: "03", label: "Fachlogik", title: "Analyse & Aktionen", desc: "Dokumentklassifikation, Fristenerkennung und Generierung der nächsten Schritte ergänzen." },
+  { n: "04", label: "Reife", title: "Tests & Betrieb", desc: "Monitoring, Fehlerbehandlung, Background Jobs und Qualitätsverbesserungen ergänzen." },
+]
+
+const processingSteps = [
+  { step: "Upload", desc: "Das Frontend übermittelt Bild oder PDF an das Backend. Die Datei wird validiert und im Storage abgelegt." },
+  { step: "OCR", desc: "Der Text wird extrahiert. Falls nötig, wird das Bild vorher verbessert oder standardisiert." },
+  { step: "Parsing", desc: "Der Text wird bereinigt und in eine Form gebracht, die für Analyse und Extraktion geeignet ist." },
+  { step: "Analyse", desc: "Das System erkennt Dokumenttyp, Behörde, Fristen und mögliche Handlungspunkte." },
+  { step: "Aktionslogik", desc: "Checklisten, Erklärungen und Entwürfe werden erzeugt und dem Nutzer strukturiert präsentiert." },
+  { step: "Speicherung", desc: "Alle Ergebnisse werden einem Fall zugeordnet und für spätere Bearbeitung verfügbar gemacht." },
 ]
 
 export default function AnkommenProjectPage() {
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen bg-[#07111c] text-[#eef5ff] antialiased">
+      {/* Gradient Background */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="absolute top-0 left-[12%] w-[600px] h-[600px] bg-[#66dbff]/10 rounded-full blur-[200px]" />
+        <div className="absolute top-[10%] right-[16%] w-[500px] h-[500px] bg-[#a286ff]/10 rounded-full blur-[200px]" />
+      </div>
+
+      {/* Noise Texture Overlay */}
+      <div 
+        className="fixed inset-0 pointer-events-none z-0 opacity-50"
+        style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E")`,
+        }}
+      />
+
       {/* Navigation */}
-      <nav className="sticky top-0 z-50 backdrop-blur-xl bg-background/80 border-b border-border/50">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 text-muted-foreground hover:text-foreground transition-colors">
+      <nav className="sticky top-0 z-50 backdrop-blur-xl bg-[#07111c]/75 border-b border-white/[0.06]">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-3 text-[#7d90aa] hover:text-[#66dbff] transition-colors">
             <ArrowLeft className="w-5 h-5" />
-            <span className="font-mono text-sm">Zurück zur Hauptseite</span>
+            <span className="font-mono text-xs hidden sm:inline">Zurück zur Hauptseite</span>
           </Link>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center">
-              <span className="font-mono text-accent text-sm font-bold">AK</span>
+            <div className="w-[42px] h-[42px] rounded-[14px] grid place-items-center bg-gradient-to-br from-[#66dbff]/20 to-[#6a8dff]/20 border border-[#66dbff]/20 shadow-[0_0_24px_rgba(102,219,255,0.12)]">
+              <span className="font-mono text-[#66dbff] text-xs font-bold">AK</span>
             </div>
-            <span className="font-serif font-bold text-foreground">Ankommen</span>
+            <span className="font-display font-bold tracking-tight">Ankommen</span>
           </div>
+          <ul className="hidden md:flex gap-6">
+            {["Stack", "Architektur", "Datenmodell", "API", "AE"].map((item) => (
+              <li key={item}>
+                <a href={`#${item.toLowerCase()}`} className="font-mono text-xs text-[#7d90aa] hover:text-[#66dbff] transition-colors">
+                  {item}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </nav>
 
-      {/* Hero */}
-      <section className="py-20 px-6 relative overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-accent/10 rounded-full blur-[150px]" />
-          <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[120px]" />
-        </div>
-
-        <div className="max-w-7xl mx-auto relative">
+      <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6">
+        {/* Hero */}
+        <section className="pt-16 md:pt-20 pb-8">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 border border-accent/20 mb-8"
+            transition={{ duration: 0.5 }}
+            className="inline-flex gap-2 items-center px-4 py-2 rounded-full border border-[#66dbff]/15 bg-[#66dbff]/5 mb-6"
           >
-            <span className="font-mono text-accent text-xs uppercase tracking-wider">
+            <span className="font-mono text-[#66dbff] text-[11px] uppercase tracking-[0.14em]">
               Fachinformatik Anwendungsentwicklung
             </span>
           </motion.div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.1 }}
-            className="font-serif text-5xl md:text-7xl font-bold text-foreground mb-6"
-          >
-            Ein Projekt für <span className="text-accent">Anwendungsentwicklung</span>,<br />
-            nicht nur eine Idee.
-          </motion.h1>
+          <div className="grid lg:grid-cols-[1.12fr_0.88fr] gap-6 items-stretch">
+            <div>
+              <motion.h1
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.1 }}
+                className="font-display text-[clamp(42px,7vw,80px)] leading-[0.93] tracking-[-0.055em] mb-5"
+              >
+                Ein Projekt für <span className="text-[#66dbff]">Anwendungsentwicklung</span>, nicht nur eine Idee.
+              </motion.h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-xl text-muted-foreground max-w-3xl leading-relaxed mb-10"
-          >
-            Mich interessiert an Software nicht nur die Oberfläche, sondern die Frage,
-            wie aus einem realen Problem eine <span className="text-foreground font-medium">durchdachte Anwendung</span> wird:
-            mit klarer Architektur, sauberem Datenmodell, verständlichen Schnittstellen
-            und einer Logik, die auch dann stabil bleibt, wenn Eingaben unvollständig oder fehlerhaft sind.
-          </motion.p>
+              <motion.p
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+                className="text-lg md:text-xl text-[#b9c8dd] leading-relaxed max-w-[860px] mb-6"
+              >
+                Mich interessiert an Software nicht nur die Oberfläche, sondern die Frage,
+                wie aus einem realen Problem eine <strong className="text-[#eef5ff]">durchdachte Anwendung</strong> wird:
+                mit klarer Architektur, sauberem Datenmodell, verständlichen Schnittstellen
+                und einer Logik, die auch dann stabil bleibt, wenn Eingaben unvollständig oder fehlerhaft sind.
+              </motion.p>
 
-          {/* Tech Stats */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="grid grid-cols-2 md:grid-cols-4 gap-4"
-          >
-            {[
-              { label: "UI & State", value: "React" },
-              { label: "Typsicherheit", value: "TypeScript" },
-              { label: "API Layer", value: "Fastify" },
-              { label: "Relationale Daten", value: "PostgreSQL" },
-            ].map((stat) => (
-              <div key={stat.label} className="p-5 rounded-xl border border-border bg-card/50">
-                <p className="font-serif text-2xl font-bold text-foreground">{stat.value}</p>
-                <p className="text-xs text-muted-foreground font-mono uppercase tracking-wider mt-1">{stat.label}</p>
+              <motion.div
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.25 }}
+                className="flex flex-wrap gap-3 mb-6"
+              >
+                <a href="#stack" className="inline-flex items-center gap-2 px-5 py-3.5 rounded-[18px] font-semibold bg-gradient-to-br from-[#66dbff] to-[#9ceeff] text-[#021019] shadow-[0_12px_34px_rgba(102,219,255,0.2)] transition-transform hover:scale-[1.02]">
+                  Technologien ansehen
+                </a>
+                <a href="#ae" className="inline-flex items-center gap-2 px-5 py-3.5 rounded-[18px] font-semibold bg-white/[0.03] border border-white/[0.08] text-[#eef5ff] transition-all hover:bg-white/[0.06]">
+                  Bezug zu AE
+                </a>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.3 }}
+                className="grid grid-cols-2 sm:grid-cols-4 gap-3"
+              >
+                {[
+                  { value: "React", label: "UI & State" },
+                  { value: "TypeScript", label: "Typsicherheit" },
+                  { value: "Fastify", label: "API Layer" },
+                  { value: "PostgreSQL", label: "Relationale Daten" },
+                ].map((stat) => (
+                  <div key={stat.label} className="p-4 rounded-[20px] bg-gradient-to-b from-[#121f30]/95 to-[#0d1826]/95 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_24px_70px_rgba(0,0,0,0.28)]">
+                    <p className="font-display text-2xl font-bold tracking-[-0.04em]">{stat.value}</p>
+                    <p className="mt-1 font-mono text-[11px] text-[#7d90aa] uppercase tracking-[0.08em]">{stat.label}</p>
+                  </div>
+                ))}
+              </motion.div>
+            </div>
+
+            {/* Terminal */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+              className="relative p-5 rounded-[24px] bg-gradient-to-b from-[#121f30]/95 to-[#0d1826]/95 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_24px_70px_rgba(0,0,0,0.28)] overflow-hidden"
+            >
+              <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#66dbff]/5 via-transparent to-[#a286ff]/5" />
+              <div className="relative">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#ff7c88]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#ffc868]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#6ff8a4]" />
+                  </div>
+                  <span className="font-mono text-[11px] text-[#7d90aa]">ankommen/app-overview.yaml</span>
+                </div>
+                <pre className="font-mono text-[13px] leading-[1.9] text-[#d9efff] whitespace-pre-wrap">
+{`frontend: `}<span className="text-[#d8bbff]">React / Next.js</span>{`
+backend: `}<span className="text-[#d8bbff]">Node.js + TypeScript + Fastify</span>{`
+database: `}<span className="text-[#d8bbff]">PostgreSQL</span>{`
+cache: `}<span className="text-[#d8bbff]">Redis</span>{`
+storage: `}<span className="text-[#d8bbff]">S3-kompatibel</span>{`
+ocr: `}<span className="text-[#d8bbff]">Tesseract oder Cloud Vision</span>{`
+llm-layer: `}<span className="text-[#d8bbff]">Klassifikation, Extraktion, Erklärung</span>{`
+ziel: `}<span className="text-[#c9ff8b]">eine saubere Anwendung mit nachvollziehbarer Logik</span>
+                </pre>
               </div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
+            </motion.div>
+          </div>
+        </section>
 
-      {/* Quote Section */}
-      <section className="py-16 px-6">
-        <div className="max-w-4xl mx-auto">
+        {/* Quote */}
+        <section className="py-10">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="p-8 md:p-10 rounded-2xl border border-border bg-gradient-to-br from-card via-card to-accent/5"
+            transition={{ duration: 0.6 }}
+            className="p-6 md:p-8 rounded-[24px] bg-[radial-gradient(circle_at_top_right,rgba(102,219,255,0.09),transparent_30%),linear-gradient(180deg,rgba(18,31,48,0.96),rgba(13,24,38,0.96))] border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_24px_70px_rgba(0,0,0,0.28)]"
           >
-            <h3 className="font-serif text-2xl font-bold text-foreground mb-4">
-              Was mich an Anwendungsentwicklung reizt
-            </h3>
-            <p className="text-lg text-muted-foreground leading-relaxed">
+            <h3 className="font-display text-2xl font-bold tracking-[-0.03em] mb-4">Was mich an Anwendungsentwicklung reizt</h3>
+            <p className="text-lg leading-[1.9] text-[#eef5ff]">
               Gute Software ist für mich nicht laut. Sie ist klar. Sie nimmt ein unordentliches Problem,
               zerlegt es in verlässliche Bausteine und setzt daraus etwas zusammen,
               das für den Nutzer ruhig, logisch und nützlich wirkt. Genau deshalb ist dieses Projekt für mich interessant:
               Es verbindet Benutzeroberfläche, Backend-Logik, Datenhaltung, Textverarbeitung und KI-gestützte Analyse
-              zu einer Anwendung, die mehr sein muss als nur schön - sie muss <span className="text-accent font-medium">verständlich funktionieren</span>.
+              zu einer Anwendung, die mehr sein muss als nur &quot;schön&quot; — sie muss <span className="text-[#66dbff]">verständlich funktionieren</span>.
             </p>
           </motion.div>
-        </div>
-      </section>
+        </section>
 
-      {/* Tech Stack */}
-      <section className="py-20 px-6">
-        <div className="max-w-7xl mx-auto">
+        {/* Tech Stack */}
+        <section className="py-10" id="stack">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="mb-12"
+            className="mb-5 pb-5 border-b border-white/[0.08]"
           >
-            <span className="text-accent text-sm uppercase tracking-widest font-mono">Technologie-Stack</span>
-            <h2 className="font-serif text-4xl md:text-5xl font-bold text-foreground mt-4 mb-4">
-              Die eingesetzten Technologien
+            <span className="font-mono text-[#66dbff] text-xs uppercase tracking-[0.14em]">Technologie-Stack</span>
+            <h2 className="font-display text-[clamp(28px,4.4vw,48px)] leading-[0.98] tracking-[-0.045em] mt-3">
+              Die eingesetzten Technologien und ihr konkreter Nutzen in der Anwendung.
             </h2>
-            <p className="text-lg text-muted-foreground max-w-3xl">
+            <p className="mt-4 text-[17px] text-[#b9c8dd] max-w-[900px]">
               Für ein Projekt in der Anwendungsentwicklung ist entscheidend, dass jede Technologie
               eine nachvollziehbare Aufgabe übernimmt.
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             {techStack.map((tech, index) => (
               <motion.div
                 key={tech.name}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="p-6 rounded-2xl border border-border bg-card/50 hover:border-accent/30 transition-colors"
+                transition={{ delay: index * 0.05 }}
+                className="p-5 rounded-[24px] bg-gradient-to-b from-[#121f30]/95 to-[#0d1826]/95 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_24px_70px_rgba(0,0,0,0.28)]"
               >
-                <div className="flex items-start justify-between mb-4">
+                <div className="flex items-start justify-between gap-2 mb-4">
                   <div>
-                    <p className="text-xs text-muted-foreground font-mono uppercase tracking-wider">{tech.category}</p>
-                    <h3 className="font-serif text-2xl font-bold text-foreground mt-1">{tech.name}</h3>
+                    <p className="font-mono text-[11px] text-[#7d90aa] uppercase">{tech.category}</p>
+                    <h3 className="font-display text-xl font-bold tracking-[-0.03em] mt-1">{tech.name}</h3>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-accent/10 text-accent text-xs font-mono">{tech.pill}</span>
+                  <span className="px-2.5 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-[0.08em] bg-[#66dbff]/10 text-[#66dbff] border border-[#66dbff]/15">
+                    {tech.pill}
+                  </span>
                 </div>
-                <ul className="space-y-3">
+                <ul className="space-y-2">
                   {tech.features.map((feature, i) => (
-                    <li key={i} className="flex gap-3 text-muted-foreground">
-                      <span className="text-accent">•</span>
+                    <li key={i} className="flex gap-2 text-sm text-[#b9c8dd]">
+                      <span className="text-[#b8ff78]">•</span>
                       <span>{feature}</span>
                     </li>
                   ))}
@@ -247,96 +353,141 @@ export default function AnkommenProjectPage() {
               </motion.div>
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* Architecture */}
-      <section className="py-20 px-6 bg-secondary/20">
-        <div className="max-w-7xl mx-auto">
+          {/* Supplementary Cards */}
+          <div className="grid md:grid-cols-2 gap-4 mt-5">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="p-6 rounded-[24px] bg-gradient-to-b from-[#121f30]/95 to-[#0d1826]/95 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_24px_70px_rgba(0,0,0,0.28)]"
+            >
+              <h3 className="font-mono text-[#66dbff] text-xs uppercase tracking-[0.12em] mb-3">Ergänzende Infrastruktur</h3>
+              <h4 className="font-display text-xl font-bold tracking-[-0.03em] mb-4">Technologien, die im echten Betrieb fast immer wichtig werden.</h4>
+              <ul className="space-y-2">
+                {[
+                  { bold: "Redis", text: "für Caching, Background Jobs und kurzlebige Zustände" },
+                  { bold: "S3-kompatibler Objektspeicher", text: "für PDF- und Bilddateien" },
+                  { bold: "Docker", text: "für reproduzierbare Entwicklung und saubere Deployments" },
+                  { bold: "GitHub Actions", text: "für Build, Tests und automatische Bereitstellung" },
+                ].map((item) => (
+                  <li key={item.bold} className="flex gap-2 text-[#b9c8dd] border-b border-white/[0.06] pb-2 last:border-0">
+                    <span className="text-[#66dbff] font-mono">→</span>
+                    <span><strong className="text-[#eef5ff]">{item.bold}</strong> {item.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+              className="p-6 rounded-[24px] bg-gradient-to-b from-[#121f30]/95 to-[#0d1826]/95 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_24px_70px_rgba(0,0,0,0.28)]"
+            >
+              <h3 className="font-mono text-[#66dbff] text-xs uppercase tracking-[0.12em] mb-3">Textverarbeitung und KI</h3>
+              <h4 className="font-display text-xl font-bold tracking-[-0.03em] mb-4">Warum OCR und LLM hier keine Spielerei, sondern Teil der Fachlogik sind.</h4>
+              <ul className="space-y-2">
+                {[
+                  "OCR extrahiert den Rohtext aus gescannten Schreiben oder Fotos",
+                  "Ein LLM übernimmt danach Klassifikation, Extraktion und sprachliche Vereinfachung",
+                  "Die Trennung dieser Schritte macht das System nachvollziehbarer und testbarer",
+                ].map((item) => (
+                  <li key={item} className="flex gap-2 text-[#b9c8dd] border-b border-white/[0.06] pb-2 last:border-0">
+                    <span className="text-[#66dbff] font-mono">→</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Architecture */}
+        <section className="py-10" id="architektur">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="mb-12"
+            className="mb-5 pb-5 border-b border-white/[0.08]"
           >
-            <span className="text-accent text-sm uppercase tracking-widest font-mono">Architektur</span>
-            <h2 className="font-serif text-4xl md:text-5xl font-bold text-foreground mt-4 mb-4">
-              Schichten der Anwendung
+            <span className="font-mono text-[#66dbff] text-xs uppercase tracking-[0.14em]">Architektur</span>
+            <h2 className="font-display text-[clamp(28px,4.4vw,48px)] leading-[0.98] tracking-[-0.045em] mt-3">
+              Von der Benutzereingabe bis zur fachlich sinnvollen Ausgabe.
             </h2>
-            <p className="text-lg text-muted-foreground max-w-3xl">
-              Eine klare Trennung zwischen UI, API, Business-Logik und Datenzugriff macht den Code wartbar und testbar.
+            <p className="mt-4 text-[17px] text-[#b9c8dd] max-w-[900px]">
+              In der Anwendungsentwicklung ist für mich besonders spannend,
+              wie sich Anforderungen in überschaubare Schichten zerlegen lassen.
             </p>
           </motion.div>
 
-          <div className="grid lg:grid-cols-2 gap-8">
-            {/* Layer Stack */}
-            <div className="space-y-4">
+          <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-5">
+            {/* Layers */}
+            <div className="space-y-3">
               {architectureLayers.map((layer, index) => (
                 <motion.div
                   key={layer.name}
-                  initial={{ opacity: 0, x: -30 }}
+                  initial={{ opacity: 0, x: -20 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className="relative p-5 rounded-xl border border-border bg-card/50"
+                  transition={{ delay: index * 0.05 }}
+                  className="relative p-5 rounded-[20px] border border-white/[0.07] bg-gradient-to-b from-white/[0.04] to-white/[0.02]"
                 >
-                  <div className="absolute top-0 bottom-0 left-0 w-1 rounded-l-xl bg-gradient-to-b from-accent to-accent/50" />
-                  <h4 className="font-serif text-xl font-bold text-foreground mb-2 pl-3">{layer.name}</h4>
-                  <p className="text-muted-foreground mb-3 pl-3">{layer.desc}</p>
+                  <div className="absolute top-0 bottom-0 left-0 w-1 rounded-l-[20px] bg-gradient-to-b from-[#66dbff] to-[#a286ff]" />
+                  <h4 className="font-display text-xl font-bold tracking-[-0.03em] mb-1 pl-3">{layer.name}</h4>
+                  <p className="text-[15px] text-[#b9c8dd] mb-3 pl-3">{layer.desc}</p>
                   <div className="flex flex-wrap gap-2 pl-3">
                     {layer.tags.map((tag) => (
-                      <span key={tag} className="px-2 py-1 rounded-full bg-secondary text-xs text-muted-foreground">{tag}</span>
+                      <span key={tag} className="px-2.5 py-1.5 rounded-full border border-white/[0.07] bg-white/[0.03] text-[#7d90aa] font-mono text-[11px]">
+                        {tag}
+                      </span>
                     ))}
                   </div>
                 </motion.div>
               ))}
             </div>
 
-            {/* Flow Diagram */}
+            {/* Processing Flow */}
             <motion.div
-              initial={{ opacity: 0, x: 30 }}
+              initial={{ opacity: 0, x: 20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="p-6 rounded-2xl border border-border bg-card/50"
+              className="p-6 rounded-[24px] bg-gradient-to-b from-[#121f30]/95 to-[#0d1826]/95 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_24px_70px_rgba(0,0,0,0.28)]"
             >
-              <h3 className="text-accent text-sm uppercase tracking-widest font-mono mb-6">Verarbeitungsfluss</h3>
-              <div className="space-y-4">
-                {[
-                  { step: "1. Upload", desc: "Nutzer lädt Dokument hoch" },
-                  { step: "2. OCR", desc: "Texterkennung extrahiert Inhalt" },
-                  { step: "3. Klassifikation", desc: "System erkennt Dokumenttyp" },
-                  { step: "4. Extraktion", desc: "Relevante Felder werden identifiziert" },
-                  { step: "5. Aktion", desc: "System schlägt nächste Schritte vor" },
-                ].map((item, index) => (
+              <h3 className="font-mono text-[#66dbff] text-xs uppercase tracking-[0.12em] mb-5">Verarbeitungskette</h3>
+              <div className="space-y-1">
+                {processingSteps.map((item, index) => (
                   <div key={item.step}>
-                    <div className="p-4 rounded-lg border border-border bg-secondary/30">
-                      <p className="font-medium text-foreground">{item.step}</p>
-                      <p className="text-sm text-muted-foreground">{item.desc}</p>
+                    <div className="p-4 rounded-[18px] border border-white/[0.07] bg-white/[0.03]">
+                      <p className="font-semibold text-[#eef5ff]">{item.step}</p>
+                      <p className="text-sm text-[#7d90aa] mt-1">{item.desc}</p>
                     </div>
-                    {index < 4 && <div className="text-accent font-mono text-center py-2">↓</div>}
+                    {index < processingSteps.length - 1 && (
+                      <p className="font-mono text-[#66dbff] text-center py-1.5">↓</p>
+                    )}
                   </div>
                 ))}
               </div>
             </motion.div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Data Model */}
-      <section className="py-20 px-6">
-        <div className="max-w-7xl mx-auto">
+        {/* Data Model */}
+        <section className="py-10" id="datenmodell">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="mb-12"
+            className="mb-5 pb-5 border-b border-white/[0.08]"
           >
-            <span className="text-accent text-sm uppercase tracking-widest font-mono">Datenmodell</span>
-            <h2 className="font-serif text-4xl md:text-5xl font-bold text-foreground mt-4 mb-4">
-              Datenbankstruktur
+            <span className="font-mono text-[#66dbff] text-xs uppercase tracking-[0.14em]">Datenmodell</span>
+            <h2 className="font-display text-[clamp(28px,4.4vw,48px)] leading-[0.98] tracking-[-0.045em] mt-3">
+              Eine Anwendung wird erst wartbar, wenn die Daten sauber strukturiert sind.
             </h2>
-            <p className="text-lg text-muted-foreground max-w-3xl">
-              Ein sauber normalisiertes Schema mit klaren Beziehungen zwischen Benutzern, Fällen, Dokumenten und Aktionen.
+            <p className="mt-4 text-[17px] text-[#b9c8dd] max-w-[900px]">
+              Das Datenmodell bildet in gewisser Weise das Gedächtnis der Anwendung.
+              Es entscheidet mit darüber, ob Erweiterungen später elegant oder chaotisch werden.
             </p>
           </motion.div>
 
@@ -344,158 +495,356 @@ export default function AnkommenProjectPage() {
             {dataModels.map((model, index) => (
               <motion.div
                 key={model.name}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 15 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="rounded-xl border border-border bg-card/50 overflow-hidden"
+                transition={{ delay: index * 0.05 }}
+                className="rounded-[24px] bg-gradient-to-b from-[#121f30]/95 to-[#0d1826]/95 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_24px_70px_rgba(0,0,0,0.28)] overflow-hidden"
               >
-                <div className="px-4 py-3 bg-accent/10 border-b border-border">
-                  <p className="font-mono text-sm text-accent">{model.name}</p>
+                <div className="px-4 py-3 bg-[#66dbff]/10 text-[#66dbff] font-mono text-xs">
+                  {model.name}
                 </div>
                 <ul className="p-4 space-y-2">
                   {model.fields.map((field) => (
-                    <li key={field} className="flex justify-between text-xs">
-                      <span className="text-muted-foreground font-mono">{field.split(" ")[0]}</span>
-                      <span className="text-muted-foreground/60">{field.split(" ").slice(1).join(" ")}</span>
+                    <li key={field.n} className="flex justify-between text-xs border-b border-white/[0.05] pb-2 last:border-0">
+                      <span className="font-mono text-[#b9c8dd]">{field.n}</span>
+                      <span className="text-[#7d90aa]">{field.t}</span>
                     </li>
                   ))}
                 </ul>
               </motion.div>
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* API Design */}
-      <section className="py-20 px-6 bg-secondary/20">
-        <div className="max-w-7xl mx-auto">
+          {/* Model explanation cards */}
+          <div className="grid md:grid-cols-2 gap-4 mt-5">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="p-6 rounded-[24px] bg-gradient-to-b from-[#121f30]/95 to-[#0d1826]/95 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_24px_70px_rgba(0,0,0,0.28)]"
+            >
+              <h3 className="font-mono text-[#66dbff] text-xs uppercase tracking-[0.12em] mb-3">Warum dieses Modell gefällt mir für AE?</h3>
+              <h4 className="font-display text-xl font-bold tracking-[-0.03em] mb-4">Weil es fachliche Klarheit in technische Struktur übersetzt.</h4>
+              <ul className="space-y-2">
+                {[
+                  "Ein Nutzer kann mehrere Fälle haben",
+                  "Ein Fall kann mehrere Dokumente enthalten",
+                  "Ein Dokument kann mehrere erkannte Entitäten liefern",
+                  "Ein Fall erzeugt mehrere Aktionen mit Priorität und Status",
+                ].map((item) => (
+                  <li key={item} className="flex gap-2 text-[#b9c8dd] border-b border-white/[0.06] pb-2 last:border-0">
+                    <span className="text-[#66dbff] font-mono">→</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+              className="p-6 rounded-[24px] bg-gradient-to-b from-[#121f30]/95 to-[#0d1826]/95 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_24px_70px_rgba(0,0,0,0.28)]"
+            >
+              <h3 className="font-mono text-[#66dbff] text-xs uppercase tracking-[0.12em] mb-3">Wartbarkeit</h3>
+              <h4 className="font-display text-xl font-bold tracking-[-0.03em] mb-4">Gute Modelle machen spätere Entwicklung leichter.</h4>
+              <ul className="space-y-2">
+                {[
+                  "Neue Dokumenttypen können ergänzt werden, ohne das gesamte System umzubauen",
+                  "Ein Admin-Bereich oder Audit-Log lässt sich später sauber integrieren",
+                  "Die UI kann strukturierte Daten gezielt anzeigen, statt alles aus Freitext zu lesen",
+                ].map((item) => (
+                  <li key={item} className="flex gap-2 text-[#b9c8dd] border-b border-white/[0.06] pb-2 last:border-0">
+                    <span className="text-[#66dbff] font-mono">→</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Status Logic */}
+        <section className="py-10">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="mb-12"
+            className="mb-5 pb-5 border-b border-white/[0.08]"
           >
-            <span className="text-accent text-sm uppercase tracking-widest font-mono">API-Design</span>
-            <h2 className="font-serif text-4xl md:text-5xl font-bold text-foreground mt-4 mb-4">
-              REST-Endpunkte
+            <span className="font-mono text-[#66dbff] text-xs uppercase tracking-[0.14em]">Statuslogik</span>
+            <h2 className="font-display text-[clamp(28px,4.4vw,48px)] leading-[0.98] tracking-[-0.045em] mt-3">
+              Auch kleine Anwendungen profitieren von einem sauberen Lebenszyklus.
             </h2>
-            <p className="text-lg text-muted-foreground max-w-3xl">
-              Klare, ressourcenorientierte Endpunkte für alle CRUD-Operationen und spezifische Business-Aktionen.
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="overflow-x-auto rounded-[24px] bg-gradient-to-b from-[#121f30]/95 to-[#0d1826]/95 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_24px_70px_rgba(0,0,0,0.28)]"
+          >
+            <table className="w-full border-collapse">
+              <thead>
+                <tr>
+                  <th className="px-5 py-4 text-left text-[#7d90aa] font-mono text-[11px] uppercase tracking-[0.1em] border-b border-white/[0.08]">Status</th>
+                  <th className="px-5 py-4 text-left text-[#7d90aa] font-mono text-[11px] uppercase tracking-[0.1em] border-b border-white/[0.08]">Bedeutung</th>
+                  <th className="px-5 py-4 text-left text-[#7d90aa] font-mono text-[11px] uppercase tracking-[0.1em] border-b border-white/[0.08]">Nutzen für die Anwendung</th>
+                </tr>
+              </thead>
+              <tbody>
+                {statusLogic.map((row) => (
+                  <tr key={row.status}>
+                    <td className="px-5 py-4 text-[#eef5ff] font-semibold border-b border-white/[0.06] align-top">{row.status}</td>
+                    <td className="px-5 py-4 text-[#b9c8dd] border-b border-white/[0.06] align-top">{row.meaning}</td>
+                    <td className="px-5 py-4 text-[#b9c8dd] border-b border-white/[0.06] align-top">{row.benefit}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </motion.div>
+        </section>
+
+        {/* API */}
+        <section className="py-10" id="api">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mb-5 pb-5 border-b border-white/[0.08]"
+          >
+            <span className="font-mono text-[#66dbff] text-xs uppercase tracking-[0.14em]">API-Schnittstellen</span>
+            <h2 className="font-display text-[clamp(28px,4.4vw,48px)] leading-[0.98] tracking-[-0.045em] mt-3">
+              Die Anwendung lebt davon, dass ihre Schnittstellen klar und ruhig gestaltet sind.
+            </h2>
+            <p className="mt-4 text-[17px] text-[#b9c8dd] max-w-[900px]">
+              Gute APIs sind nicht nur technisch korrekt. Sie erzählen auch etwas über die Qualität
+              des Denkens hinter einer Anwendung.
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 gap-6">
-            {apiEndpoints.map((endpoint, index) => (
+          <div className="grid md:grid-cols-2 gap-5">
+            {/* Core Endpoints */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="p-6 rounded-[24px] bg-gradient-to-b from-[#121f30]/95 to-[#0d1826]/95 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_24px_70px_rgba(0,0,0,0.28)]"
+            >
+              <h3 className="font-mono text-[#66dbff] text-xs uppercase tracking-[0.12em] mb-5">Kern-Endpoints</h3>
+              <div className="space-y-4">
+                {apiEndpointsCore.map((ep) => (
+                  <div key={ep.path} className="grid grid-cols-[80px_1fr] gap-3 border-b border-white/[0.06] pb-4 last:border-0">
+                    <span className={`inline-flex justify-center px-3 py-1.5 rounded-[10px] font-mono text-[11px] font-bold ${
+                      ep.method === "GET" ? "bg-[#66dbff]/10 text-[#66dbff] border border-[#66dbff]/15" :
+                      ep.method === "POST" ? "bg-[#6ff8a4]/10 text-[#6ff8a4] border border-[#6ff8a4]/15" :
+                      "bg-[#ffc868]/10 text-[#ffc868] border border-[#ffc868]/15"
+                    }`}>
+                      {ep.method}
+                    </span>
+                    <div>
+                      <code className="font-mono text-xs text-[#eef5ff]">{ep.path}</code>
+                      <p className="text-sm text-[#7d90aa] mt-1">{ep.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Output Endpoints */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+              className="p-6 rounded-[24px] bg-gradient-to-b from-[#121f30]/95 to-[#0d1826]/95 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_24px_70px_rgba(0,0,0,0.28)]"
+            >
+              <h3 className="font-mono text-[#66dbff] text-xs uppercase tracking-[0.12em] mb-5">Output-Endpoints</h3>
+              <div className="space-y-4">
+                {apiEndpointsOutput.map((ep) => (
+                  <div key={ep.path} className="grid grid-cols-[80px_1fr] gap-3 border-b border-white/[0.06] pb-4 last:border-0">
+                    <span className={`inline-flex justify-center px-3 py-1.5 rounded-[10px] font-mono text-[11px] font-bold ${
+                      ep.method === "GET" ? "bg-[#66dbff]/10 text-[#66dbff] border border-[#66dbff]/15" :
+                      ep.method === "POST" ? "bg-[#6ff8a4]/10 text-[#6ff8a4] border border-[#6ff8a4]/15" :
+                      "bg-[#ffc868]/10 text-[#ffc868] border border-[#ffc868]/15"
+                    }`}>
+                      {ep.method}
+                    </span>
+                    <div>
+                      <code className="font-mono text-xs text-[#eef5ff]">{ep.path}</code>
+                      <p className="text-sm text-[#7d90aa] mt-1">{ep.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+
+          {/* API explanation cards */}
+          <div className="grid md:grid-cols-2 gap-4 mt-5">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="p-6 rounded-[24px] bg-gradient-to-b from-[#121f30]/95 to-[#0d1826]/95 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_24px_70px_rgba(0,0,0,0.28)]"
+            >
+              <h3 className="font-mono text-[#66dbff] text-xs uppercase tracking-[0.12em] mb-3">Warum diese API-Struktur?</h3>
+              <h4 className="font-display text-xl font-bold tracking-[-0.03em] mb-4">Weil sie die Fachlogik lesbar hält.</h4>
+              <ul className="space-y-2">
+                {[
+                  "Dokumente, Fälle und Aktionen sind als getrennte Verantwortungsbereiche modelliert",
+                  "Das Frontend muss interne Analyseprozesse nicht kennen",
+                  "Spätere Mobile- oder Admin-Oberflächen könnten dieselben Endpunkte nutzen",
+                ].map((item) => (
+                  <li key={item} className="flex gap-2 text-[#b9c8dd] border-b border-white/[0.06] pb-2 last:border-0">
+                    <span className="text-[#66dbff] font-mono">→</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+              className="p-6 rounded-[24px] bg-gradient-to-b from-[#121f30]/95 to-[#0d1826]/95 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_24px_70px_rgba(0,0,0,0.28)]"
+            >
+              <h3 className="font-mono text-[#66dbff] text-xs uppercase tracking-[0.12em] mb-3">Asynchrone Verarbeitung</h3>
+              <h4 className="font-display text-xl font-bold tracking-[-0.03em] mb-4">Gerade OCR und KI-Analyse sind nicht immer sofort verfügbar.</h4>
+              <ul className="space-y-2">
+                {[
+                  "Analysejobs sollten über Queue oder Worker laufen",
+                  "Die UI kann den Status zwischenspeichern und später aktualisieren",
+                  "So bleibt die Anwendung auch bei größeren Dokumenten reaktionsfähig",
+                ].map((item) => (
+                  <li key={item} className="flex gap-2 text-[#b9c8dd] border-b border-white/[0.06] pb-2 last:border-0">
+                    <span className="text-[#66dbff] font-mono">→</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* AE Section */}
+        <section className="py-10" id="ae">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mb-5 pb-5 border-b border-white/[0.08]"
+          >
+            <span className="font-mono text-[#66dbff] text-xs uppercase tracking-[0.14em]">Bezug zu Fachinformatik Anwendungsentwicklung</span>
+            <h2 className="font-display text-[clamp(28px,4.4vw,48px)] leading-[0.98] tracking-[-0.045em] mt-3">
+              Warum dieses Projekt gut zu Anwendungsentwicklung passt.
+            </h2>
+            <p className="mt-4 text-[17px] text-[#b9c8dd] max-w-[900px]">
+              An diesem Projekt gefällt mir besonders, dass es fast alle Teile moderner Anwendungsentwicklung berührt:
+              Benutzeroberflächen, API-Design, Datenmodellierung, Validierung, asynchrone Prozesse,
+              Fehlerbehandlung und die Frage, wie fachliche Anforderungen in sauberen Code übersetzt werden.
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-3 gap-4">
+            {aeReasons.map((reason, index) => (
               <motion.div
-                key={endpoint.path}
+                key={reason.title}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.05 }}
-                className="flex items-start gap-4 p-4 rounded-xl border border-border bg-card/50"
+                transition={{ delay: index * 0.1 }}
+                className="p-6 rounded-[24px] bg-gradient-to-b from-[#121f30]/95 to-[#0d1826]/95 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_24px_70px_rgba(0,0,0,0.28)]"
               >
-                <span className={`px-3 py-1 rounded-lg font-mono text-xs font-bold ${
-                  endpoint.method === "GET" ? "bg-accent/10 text-accent" :
-                  endpoint.method === "POST" ? "bg-green-500/10 text-green-400" :
-                  "bg-yellow-500/10 text-yellow-400"
-                }`}>
-                  {endpoint.method}
-                </span>
-                <div>
-                  <code className="font-mono text-sm text-foreground">{endpoint.path}</code>
-                  <p className="text-sm text-muted-foreground mt-1">{endpoint.desc}</p>
-                </div>
+                <h3 className="font-mono text-[#66dbff] text-xs uppercase tracking-[0.12em] mb-3">{reason.title}</h3>
+                <p className="text-[#b9c8dd] mb-4">{reason.desc}</p>
+                <ul className="space-y-2">
+                  {reason.points.map((point) => (
+                    <li key={point} className="flex gap-2 text-sm text-[#7d90aa]">
+                      <span className="text-[#66dbff] font-mono">→</span>
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
               </motion.div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Timeline */}
-      <section className="py-20 px-6">
-        <div className="max-w-7xl mx-auto">
+        {/* Phases */}
+        <section className="py-10">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="mb-12"
+            className="mb-5 pb-5 border-b border-white/[0.08]"
           >
-            <span className="text-accent text-sm uppercase tracking-widest font-mono">Projektphasen</span>
-            <h2 className="font-serif text-4xl md:text-5xl font-bold text-foreground mt-4 mb-4">
-              Geplanter Ablauf
+            <span className="font-mono text-[#66dbff] text-xs uppercase tracking-[0.14em]">Entwicklungsphasen</span>
+            <h2 className="font-display text-[clamp(28px,4.4vw,48px)] leading-[0.98] tracking-[-0.045em] mt-3">
+              Ein gutes Projekt wächst nicht chaotisch, sondern in klaren Schritten.
             </h2>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {phases.map((phase, index) => (
               <motion.div
                 key={phase.n}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="p-6 rounded-2xl border border-border bg-card/50"
+                className="p-6 rounded-[24px] bg-gradient-to-b from-[#121f30]/95 to-[#0d1826]/95 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.03),0_24px_70px_rgba(0,0,0,0.28)]"
               >
-                <div className="flex items-center justify-between mb-4">
-                  <span className="font-mono text-accent text-sm">{phase.n}</span>
-                  <span className="text-xs text-muted-foreground font-mono">{phase.time}</span>
+                <div className="flex items-center justify-between mb-3">
+                  <span className="font-mono text-[#66dbff] text-xs">Phase {phase.n}</span>
+                  <span className="font-mono text-[#7d90aa] text-[11px]">{phase.label}</span>
                 </div>
-                <h4 className="font-serif text-xl font-bold text-foreground mb-2">{phase.title}</h4>
-                <p className="text-muted-foreground text-sm">{phase.desc}</p>
+                <h4 className="font-display text-xl font-bold tracking-[-0.03em] mb-2">{phase.title}</h4>
+                <p className="text-[#b9c8dd] text-sm">{phase.desc}</p>
               </motion.div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* CTA */}
-      <section className="py-20 px-6">
-        <div className="max-w-4xl mx-auto">
+        {/* Final CTA */}
+        <section className="py-10 pb-16">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="p-10 rounded-3xl border border-accent/30 bg-gradient-to-br from-accent/5 via-card to-accent/10 text-center"
+            className="p-8 md:p-10 rounded-[28px] bg-[radial-gradient(circle_at_top_right,rgba(102,219,255,0.13),transparent_26%),radial-gradient(circle_at_bottom_left,rgba(162,134,255,0.10),transparent_24%),linear-gradient(180deg,rgba(18,31,48,0.96),rgba(10,19,30,0.96))] border border-[#66dbff]/15 shadow-[0_0_50px_rgba(102,219,255,0.1)]"
           >
-            <h2 className="font-serif text-3xl md:text-4xl font-bold text-foreground mb-4">
-              Interesse an meiner Arbeitsweise?
+            <h2 className="font-display text-[clamp(24px,4vw,40px)] leading-[1.1] tracking-[-0.04em] mb-4">
+              Mich interessiert an Software die Verbindung aus Technik, Klarheit und Wirkung.
             </h2>
-            <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-              Dieses Projektkonzept zeigt, wie ich technische Probleme analysiere und strukturierte Lösungen entwickle.
-              Ich freue mich über Gespräche zu Ausbildungsmöglichkeiten im Bereich Fachinformatik Anwendungsentwicklung.
+            <p className="text-lg text-[#b9c8dd] max-w-[900px]">
+              Genau deshalb wollte ich diese Version nicht wie eine trockene Dokumentation schreiben.
+              Sie soll zeigen, dass technisches Denken präzise sein kann, ohne langweilig zu werden —
+              und dass gute Anwendungsentwicklung nicht nur aus Funktionen besteht,
+              sondern aus Struktur, Lesbarkeit und ruhiger Logik.
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div className="mt-6">
               <Link
                 href="/#contact"
-                className="inline-flex items-center gap-2 px-8 py-4 bg-accent text-accent-foreground rounded-lg font-medium hover:bg-accent/90 transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-[18px] font-semibold bg-gradient-to-br from-[#66dbff] to-[#9ceeff] text-[#021019] shadow-[0_12px_34px_rgba(102,219,255,0.2)] transition-transform hover:scale-[1.02]"
               >
                 Kontakt aufnehmen
-                <ArrowUpRight className="w-5 h-5" />
-              </Link>
-              <Link
-                href="/"
-                className="inline-flex items-center gap-2 px-8 py-4 border border-border rounded-lg font-medium text-foreground hover:bg-secondary transition-colors"
-              >
-                <ArrowLeft className="w-5 h-5" />
-                Zur Hauptseite
               </Link>
             </div>
           </motion.div>
-        </div>
-      </section>
+        </section>
 
-      {/* Footer */}
-      <footer className="py-8 px-6 border-t border-border">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-sm text-muted-foreground font-mono">
-            Ankommen — Technisches Projektkonzept von Amine Radi
+        {/* Footer */}
+        <footer className="py-10 border-t border-white/[0.06]">
+          <p className="font-mono text-xs text-[#7d90aa]">
+            Ankommen — Finale Projektseite für Fachinformatik Anwendungsentwicklung · Fokus auf Softwarearchitektur, API-Design, Datenmodell und technische Lesbarkeit
           </p>
-          <Link href="/" className="text-sm text-accent hover:underline">
-            www.amineradi.de
-          </Link>
-        </div>
-      </footer>
+        </footer>
+      </div>
     </main>
   )
 }
