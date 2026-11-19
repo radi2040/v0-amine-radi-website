@@ -2,8 +2,37 @@
 
 import { motion, useInView } from "framer-motion"
 import { useRef } from "react"
-import { ArrowUpRight, Code2, Database, Server, Layers } from "lucide-react"
-import Link from "next/link"
+import { ArrowUpRight, Boxes, Search, Cog } from "lucide-react"
+
+const projects = [
+  {
+    icon: Boxes,
+    title: "Omega DAO",
+    category: "Konzept",
+    description:
+      "Ein theoretisches Framework für eine dezentrale autonome Organisation, die demokratische Prinzipien mit technologischer Effizienz verbindet.",
+    tags: ["Blockchain", "Governance", "DAO"],
+    status: "In Entwicklung",
+  },
+  {
+    icon: Search,
+    title: "Governance Research",
+    category: "Forschung",
+    description:
+      "Systematische Analyse bestehender Governance-Systeme weltweit – von traditionellen Regierungsformen bis zu modernen digitalen Strukturen.",
+    tags: ["Analyse", "Institutionen", "Vergleich"],
+    status: "Laufend",
+  },
+  {
+    icon: Cog,
+    title: "Future Systems",
+    category: "Innovation",
+    description:
+      "Entwicklung von Prototypen für technologiegestützte Koordinationssysteme, die Transparenz und Partizipation fördern.",
+    tags: ["Prototyping", "Technologie", "Innovation"],
+    status: "Konzept",
+  },
+]
 
 export function ProjectsSection() {
   const ref = useRef<HTMLDivElement>(null)
@@ -12,138 +41,86 @@ export function ProjectsSection() {
   return (
     <section id="projects" className="py-32 px-6 relative">
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-      
-      {/* Background */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <motion.div
-          animate={{ opacity: [0.03, 0.08, 0.03] }}
-          transition={{ duration: 10, repeat: Infinity }}
-          className="absolute top-1/4 left-0 w-[500px] h-[500px] bg-accent/20 rounded-full blur-[180px]"
-        />
-      </div>
 
-      <div ref={ref} className="max-w-7xl mx-auto relative">
+      <div ref={ref} className="max-w-7xl mx-auto">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8 }}
-          className="mb-16"
+          className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-16"
         >
-          <span className="text-accent text-sm uppercase tracking-widest font-mono">
-            Technische Projekte
-          </span>
-          <h2 className="font-serif text-4xl md:text-5xl font-bold text-foreground mt-4 mb-6">
-            Projektkonzepte & <span className="text-accent">Anwendungsentwicklung</span>
-          </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
-            Hier zeige ich mein technisches Denken durch strukturierte Projektkonzepte, 
-            die meine Herangehensweise an Softwarearchitektur, Datenmodellierung und 
-            Anwendungsentwicklung demonstrieren.
+          <div>
+            <span className="text-accent text-sm uppercase tracking-widest font-medium">
+              Projekte
+            </span>
+            <h2 className="font-serif text-4xl md:text-5xl font-bold text-foreground mt-4">
+              Aktuelle Arbeiten
+            </h2>
+          </div>
+          <p className="text-muted-foreground max-w-md">
+            Eine Auswahl meiner laufenden Projekte und Forschungsarbeiten im Bereich Governance und Technologie.
           </p>
         </motion.div>
 
-        {/* Featured Project Card - Ankommen */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.2 }}
-        >
-          <Link href="/projekte/ankommen" className="group block">
-            <div className="relative overflow-hidden rounded-2xl border border-border bg-card/50 backdrop-blur-sm hover:border-accent/50 transition-all duration-500">
-              {/* Gradient overlay */}
-              <div className="absolute inset-0 bg-gradient-to-br from-accent/5 via-transparent to-accent/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              
-              <div className="p-8 md:p-10">
-                <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
-                  {/* Left Content */}
-                  <div className="flex-1 space-y-6">
-                    {/* Badge */}
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent/10 border border-accent/20">
-                      <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-                      <span className="text-xs text-accent font-mono uppercase tracking-wider">Technisches Konzept</span>
-                    </div>
+        {/* Projects Grid */}
+        <div className="grid lg:grid-cols-3 gap-6">
+          {projects.map((project, index) => (
+            <motion.article
+              key={project.title}
+              initial={{ opacity: 0, y: 30 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: 0.2 + index * 0.15 }}
+              className="group relative"
+            >
+              <div className="absolute inset-0 bg-gradient-to-b from-accent/5 to-transparent rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="relative h-full p-8 rounded-3xl border border-border bg-card/50 backdrop-blur-sm hover:border-accent/30 transition-all duration-500 flex flex-col">
+                {/* Header */}
+                <div className="flex items-start justify-between mb-6">
+                  <div className="w-14 h-14 rounded-2xl bg-secondary flex items-center justify-center">
+                    <project.icon className="w-7 h-7 text-accent" />
+                  </div>
+                  <motion.div
+                    whileHover={{ scale: 1.1, rotate: 45 }}
+                    className="w-10 h-10 rounded-full border border-border flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <ArrowUpRight className="w-5 h-5 text-foreground" />
+                  </motion.div>
+                </div>
 
-                    {/* Title */}
-                    <div>
-                      <h3 className="font-serif text-3xl md:text-4xl font-bold text-foreground mb-3 group-hover:text-accent transition-colors">
-                        Ankommen
-                      </h3>
-                      <p className="text-muted-foreground text-lg leading-relaxed">
-                        Ein durchdachtes Projektkonzept für Anwendungsentwicklung mit Fokus auf 
-                        Softwarearchitektur, API-Design, Datenmodellierung und strukturierte 
-                        Verarbeitung von Dokumenten.
-                      </p>
-                    </div>
+                {/* Content */}
+                <div className="flex-1">
+                  <span className="text-xs text-accent uppercase tracking-wider">
+                    {project.category}
+                  </span>
+                  <h3 className="font-serif text-2xl font-bold text-foreground mt-2 mb-4 group-hover:text-accent transition-colors">
+                    {project.title}
+                  </h3>
+                  <p className="text-muted-foreground leading-relaxed mb-6">
+                    {project.description}
+                  </p>
+                </div>
 
-                    {/* Tech Stack Pills */}
+                {/* Footer */}
+                <div className="pt-6 border-t border-border/50">
+                  <div className="flex items-center justify-between">
                     <div className="flex flex-wrap gap-2">
-                      {["React", "TypeScript", "Fastify", "PostgreSQL", "OCR", "API-Design"].map((tech) => (
+                      {project.tags.slice(0, 2).map((tag) => (
                         <span
-                          key={tech}
-                          className="px-3 py-1.5 text-sm rounded-lg bg-secondary/50 text-muted-foreground border border-border/50 group-hover:border-accent/30 group-hover:text-foreground transition-colors"
+                          key={tag}
+                          className="px-3 py-1 text-xs rounded-full bg-secondary text-muted-foreground"
                         >
-                          {tech}
+                          {tag}
                         </span>
                       ))}
                     </div>
-
-                    {/* CTA */}
-                    <div className="pt-4">
-                      <span className="inline-flex items-center gap-2 text-accent font-medium group-hover:gap-3 transition-all">
-                        Technisches Konzept ansehen
-                        <ArrowUpRight className="w-5 h-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Right - Feature Icons */}
-                  <div className="lg:w-80 grid grid-cols-2 gap-4">
-                    {[
-                      { icon: Layers, label: "Architektur", desc: "Schichtentrennung" },
-                      { icon: Server, label: "Backend", desc: "Node.js + Fastify" },
-                      { icon: Database, label: "Datenmodell", desc: "PostgreSQL" },
-                      { icon: Code2, label: "Frontend", desc: "React + TypeScript" },
-                    ].map((item, index) => (
-                      <motion.div
-                        key={item.label}
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={isInView ? { opacity: 1, scale: 1 } : {}}
-                        transition={{ duration: 0.5, delay: 0.4 + index * 0.1 }}
-                        className="p-4 rounded-xl bg-secondary/30 border border-border/50 group-hover:border-accent/30 group-hover:bg-secondary/50 transition-all"
-                      >
-                        <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-3 group-hover:bg-accent/20 transition-colors">
-                          <item.icon className="w-5 h-5 text-accent" />
-                        </div>
-                        <p className="font-medium text-foreground text-sm">{item.label}</p>
-                        <p className="text-xs text-muted-foreground">{item.desc}</p>
-                      </motion.div>
-                    ))}
+                    <span className="text-xs text-accent">{project.status}</span>
                   </div>
                 </div>
               </div>
-
-              {/* Bottom highlight bar */}
-              <div className="h-1 bg-gradient-to-r from-accent/50 via-accent to-accent/50 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left" />
-            </div>
-          </Link>
-        </motion.div>
-
-        {/* Info Box */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          className="mt-8 p-6 rounded-xl bg-accent/5 border border-accent/20"
-        >
-          <p className="text-muted-foreground leading-relaxed">
-            <span className="text-foreground font-medium">Hinweis:</span> Dieses Projekt ist ein 
-            technisches Konzept, das meine Herangehensweise an Softwareentwicklung demonstriert. 
-            Es zeigt, wie ich reale Probleme analysiere, Architekturen entwerfe und Lösungen 
-            strukturiert dokumentiere - wichtige Fähigkeiten für eine Ausbildung als 
-            <span className="text-accent"> Fachinformatiker Anwendungsentwicklung</span>.
-          </p>
-        </motion.div>
+            </motion.article>
+          ))}
+        </div>
       </div>
     </section>
   )

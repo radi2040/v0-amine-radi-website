@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Space_Grotesk, JetBrains_Mono } from 'next/font/google'
+import { Inter, Space_Grotesk } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
@@ -15,17 +15,11 @@ const spaceGrotesk = Space_Grotesk({
   display: 'swap',
 })
 
-const jetbrainsMono = JetBrains_Mono({ 
-  subsets: ["latin"],
-  variable: '--font-jetbrains-mono',
-  display: 'swap',
-})
-
 export const metadata: Metadata = {
-  title: 'Amine Radi | IT-Enthusiast & Entwickler',
-  description: 'Motivierter IT-Enthusiast mit Leidenschaft für Software, digitale Prozesse und zukunftsorientierte IT-Lösungen. Auf der Suche nach einer Ausbildung im IT-Bereich.',
+  title: 'Amine Radi | Interesse an Verwaltung & Institutionen',
+  description: 'Auf dem Weg in die öffentliche Verwaltung. Mit Interesse an Institutionen, Governance-Systemen und der Organisation gesellschaftlicher Strukturen.',
   generator: 'v0.app',
-  keywords: ['IT', 'Software', 'Entwicklung', 'Ausbildung', 'Fachinformatiker', 'Wiesbaden', 'Digitalisierung'],
+  keywords: ['öffentliche Verwaltung', 'Institutionen', 'Governance', 'Ausbildung', 'Verwaltungsfachangestellter'],
   authors: [{ name: 'Amine Radi' }],
   icons: {
     icon: [
@@ -45,14 +39,14 @@ export const metadata: Metadata = {
     apple: '/apple-icon.png',
   },
   openGraph: {
-    title: 'Amine Radi | IT-Enthusiast & Entwickler',
-    description: 'Motivierter IT-Enthusiast mit Leidenschaft für Software, digitale Prozesse und zukunftsorientierte IT-Lösungen.',
+    title: 'Amine Radi | Interesse an Verwaltung & Institutionen',
+    description: 'Auf dem Weg in die öffentliche Verwaltung. Mit Interesse an Institutionen und Governance-Systemen.',
     type: 'website',
   },
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0d1117',
+  themeColor: '#0a0a0a',
   width: 'device-width',
   initialScale: 1,
 }
@@ -64,7 +58,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="de" className="scroll-smooth">
-      <body className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} font-sans antialiased`}>
+      <body className={`${inter.variable} ${spaceGrotesk.variable} font-sans antialiased`}>
         {children}
         <Analytics />
       </body>
